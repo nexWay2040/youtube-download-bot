@@ -144,6 +144,11 @@ STRINGS: Dict[str, Dict[str, str]] = {
             "⚡ Cached: `{cache}`"
         ),
         "inline_desc": "ID: {vid} • {q_key} • Instant from cache",
+        "inline_btn_download": "📥 Download in Bot",
+        "inline_cached_badge": "⚡ Cached",
+        "inline_hint_title": "🔍 Type a YouTube search query or link",
+        "inline_hint_desc": "Example: @bot GTA 6 trailer",
+        "inline_no_results": "❌ Nothing found on YouTube",
         "adm_commands_text": (
             "📜 <b>BOT COMMANDS</b>\n"
             "━━━━━━━━━━━━━━━━━━━━\n"
@@ -381,6 +386,11 @@ STRINGS: Dict[str, Dict[str, str]] = {
             "⚡ Файлов в кэше: `{cache}`"
         ),
         "inline_desc": "ID: {vid} • {q_key} • Мгновенно из кэша",
+        "inline_btn_download": "📥 Скачать в боте",
+        "inline_cached_badge": "⚡ В кэше",
+        "inline_hint_title": "🔍 Введите запрос для поиска на YouTube или ссылку",
+        "inline_hint_desc": "Например: название видео или ссылка YouTube",
+        "inline_no_results": "❌ Ничего не найдено на YouTube",
         "adm_commands_text": (
             "📜 <b>СПИСОК КОМАНД БОТА</b>\n"
             "━━━━━━━━━━━━━━━━━━━━\n"

@@ -349,13 +349,20 @@ class DB:
                 "SELECT video_id, quality, title, created_at, file_id FROM cache ORDER BY rowid DESC LIMIT ?",
                 (limit,),
             )
-        else:
-            self.c.execute(
-                "SELECT video_id, quality, title, created_at, file_id FROM cache "
-                "WHERE title LIKE ? OR video_id LIKE ? ORDER BY rowid DESC LIMIT ?",
-                (f"%{query}%", f"%{query}%", limit),
-            )
-        return self.c.fetchall()
+            return self.c.fetchall()
+
+        q_low = query.casefold()
+        self.c.execute(
+            "SELECT video_id, quality, title, created_at, file_id FROM cache ORDER BY rowid DESC"
+        )
+        matched = []
+        for row in self.c.fetchall():
+            vid, _q, title, _created, _fid = row
+            if q_low in (title or "").casefold() or q_low in (vid or "").casefold():
+                matched.append(row)
+                if len(matched) >= limit:
+                    break
+        return matched
 
     @_sync
     def get_cache_page(self, page: int = 1, page_size: int = 5) -> Tuple[list, int]:

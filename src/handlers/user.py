@@ -45,6 +45,76 @@ def _all_button_texts(key: str) -> set:
 
 
 def register_user_handlers(client: TelegramClient) -> None:
+    async def _analyze_and_send_video(event, url: str, uid: int, uname: str, ui_lang: str, clip_range=None) -> None:
+        msg = await event.respond(t("analyzing_video", ui_lang))
+        try:
+            info = await extract_info_async(url)
+            if info.get("is_live"):
+                return await msg.edit(t("live_unsupported", ui_lang))
+
+            vid = info.get("id") or f"vid_{random.getrandbits(32)}"
+            orig_title = info.get("title") or info.get("alt_title") or f"Video {vid}"
+            uploader = info.get("uploader") or info.get("channel") or "Unknown"
+            duration = int(info.get("duration") or 0)
+            is_short = is_shorts_url(url, info)
+            is_other = "youtube.com" not in url and "youtu.be" not in url
+
+            ru_title = await translate_title_to_ru(orig_title) if ui_lang == "ru" else None
+            db.update_title_if_needed(vid, orig_title)
+
+            tiers = get_available_tiers(info)
+            max_tier = tiers[0] if tiers else 720
+            audio_info = detect_audio_tracks(info) if not is_other else {
+                "is_russian": False, "has_official_dub": False, "needs_yandex_ai": False, "has_ru": False, "has_en": False
+            }
+            selected_lang = "ru" if audio_info["has_official_dub"] else "orig"
+            video_tags = detect_video_tags(info, orig_title)
+
+            meta = {
+                "url": url,
+                "title": orig_title,
+                "translated_title": ru_title,
+                "uploader": uploader,
+                "duration": duration,
+                "is_short": is_short,
+                "other_platform": is_other,
+                "max_quality": max_tier,
+                "tiers": tiers,
+                "audio_info": audio_info,
+                "selected_lang": selected_lang,
+                "video_tags": video_tags,
+                "clip_range": list(clip_range) if clip_range else None,
+            }
+            db.set_video_meta(vid, meta)
+
+            kb = make_video_keyboard(vid, meta, current_lang=selected_lang, is_playlist=False, ui_lang=ui_lang)
+            kind = t("kind_shorts", ui_lang) if is_short else t("kind_video", ui_lang)
+
+            msg_text = f"🎥 **{orig_title}**\n"
+            if ru_title:
+                msg_text += f"🇷🇺 *{ru_title}*\n"
+            msg_text += (
+                f"━━━━━━━━━━━━━━━━━━━━\n"
+                f"👤 {t('author', ui_lang)}: {hashtag(uploader)}\n"
+                f"⏱ {t('duration', ui_lang)}: `{timedelta(seconds=duration)}`\n"
+                f"📐 {t('max_quality', ui_lang)}: `{max_tier}p`\n"
+                f"🧬 {t('format', ui_lang)}: `{kind}`\n"
+            )
+            if video_tags:
+                msg_text += " ".join(video_tags) + "\n"
+            if clip_range:
+                msg_text += t("clip_range", ui_lang, start=format_seconds(clip_range[0]), end=format_seconds(clip_range[1])) + "\n"
+            if audio_info["has_official_dub"]:
+                msg_text += t("official_dub_note", ui_lang)
+            elif audio_info["needs_yandex_ai"]:
+                msg_text += t("yandex_ai_note", ui_lang)
+
+            msg_text += f"━━━━━━━━━━━━━━━━━━━━\n{t('choose_quality', ui_lang)}"
+            await msg.edit(msg_text, buttons=kb)
+        except Exception as exc:
+            term_log("❌ ANALYZE", f"[{uid}] Analysis error: {exc}", Colors.RED)
+            await msg.edit(t("analyze_err", ui_lang, err=exc))
+
     @client.on(events.NewMessage(pattern=re.compile(r"^/(?:start|menu)(?:@\w+)?(?:\s+.*)?$", re.IGNORECASE)))
     async def cmd_start(event):
         uid = event.sender_id
@@ -53,6 +123,18 @@ def register_user_handlers(client: TelegramClient) -> None:
         tg_lang = getattr(sender, "lang_code", "") or ""
         db.register_user(uid, uname)
         ui_lang = get_effective_lang(uid, tg_lang)
+
+        parts = (event.raw_text or "").strip().split(maxsplit=1)
+        if len(parts) > 1:
+            m_dl = re.fullmatch(r"dl_([A-Za-z0-9_-]{11})", parts[1].strip())
+            if m_dl:
+                if db.is_banned(uid):
+                    return await event.respond(t("banned", ui_lang))
+                vid = m_dl.group(1)
+                term_log("🔎 DEEPLINK", f"[{uid}] /start dl_{vid}", Colors.BLUE)
+                await _analyze_and_send_video(event, f"https://youtu.be/{vid}", uid, uname, ui_lang)
+                return
+
         limit = t("limit_4gb", ui_lang) if (is_premium_user(uid, uname) and runtime.is_premium) else t("limit_2gb", ui_lang)
         term_log("👋 USER", f"User {uid} ({ui_lang}) opened menu", Colors.BLUE)
         await event.respond(t("welcome", ui_lang, limit=limit), buttons=get_reply_keyboard(uid, ui_lang))
@@ -193,71 +275,4 @@ def register_user_handlers(client: TelegramClient) -> None:
                 await msg.edit(t("playlist_err", ui_lang, err=exc))
             return
 
-        msg = await event.respond(t("analyzing_video", ui_lang))
-        try:
-            info = await extract_info_async(url)
-            if info.get("is_live"):
-                return await msg.edit(t("live_unsupported", ui_lang))
-
-            vid = info.get("id") or f"vid_{random.getrandbits(32)}"
-            orig_title = info.get("title") or info.get("alt_title") or f"Video {vid}"
-            uploader = info.get("uploader") or info.get("channel") or "Unknown"
-            duration = int(info.get("duration") or 0)
-            is_short = is_shorts_url(url, info)
-            is_other = "youtube.com" not in url and "youtu.be" not in url
-
-            ru_title = await translate_title_to_ru(orig_title) if ui_lang == "ru" else None
-            db.update_title_if_needed(vid, orig_title)
-
-            tiers = get_available_tiers(info)
-            max_tier = tiers[0] if tiers else 720
-            audio_info = detect_audio_tracks(info) if not is_other else {
-                "is_russian": False, "has_official_dub": False, "needs_yandex_ai": False, "has_ru": False, "has_en": False
-            }
-            selected_lang = "ru" if audio_info["has_official_dub"] else "orig"
-            video_tags = detect_video_tags(info, orig_title)
-
-            meta = {
-                "url": url,
-                "title": orig_title,
-                "translated_title": ru_title,
-                "uploader": uploader,
-                "duration": duration,
-                "is_short": is_short,
-                "other_platform": is_other,
-                "max_quality": max_tier,
-                "tiers": tiers,
-                "audio_info": audio_info,
-                "selected_lang": selected_lang,
-                "video_tags": video_tags,
-                "clip_range": list(clip_range) if clip_range else None,
-            }
-            db.set_video_meta(vid, meta)
-
-            kb = make_video_keyboard(vid, meta, current_lang=selected_lang, is_playlist=False, ui_lang=ui_lang)
-            kind = t("kind_shorts", ui_lang) if is_short else t("kind_video", ui_lang)
-
-            msg_text = f"🎥 **{orig_title}**\n"
-            if ru_title:
-                msg_text += f"🇷🇺 *{ru_title}*\n"
-            msg_text += (
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"👤 {t('author', ui_lang)}: {hashtag(uploader)}\n"
-                f"⏱ {t('duration', ui_lang)}: `{timedelta(seconds=duration)}`\n"
-                f"📐 {t('max_quality', ui_lang)}: `{max_tier}p`\n"
-                f"🧬 {t('format', ui_lang)}: `{kind}`\n"
-            )
-            if video_tags:
-                msg_text += " ".join(video_tags) + "\n"
-            if clip_range:
-                msg_text += t("clip_range", ui_lang, start=format_seconds(clip_range[0]), end=format_seconds(clip_range[1])) + "\n"
-            if audio_info["has_official_dub"]:
-                msg_text += t("official_dub_note", ui_lang)
-            elif audio_info["needs_yandex_ai"]:
-                msg_text += t("yandex_ai_note", ui_lang)
-
-            msg_text += f"━━━━━━━━━━━━━━━━━━━━\n{t('choose_quality', ui_lang)}"
-            await msg.edit(msg_text, buttons=kb)
-        except Exception as exc:
-            term_log("❌ ANALYZE", f"[{uid}] Analysis error: {exc}", Colors.RED)
-            await msg.edit(t("analyze_err", ui_lang, err=exc))
+        await _analyze_and_send_video(event, url, uid, uname, ui_lang, clip_range=clip_range)

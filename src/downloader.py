@@ -6,7 +6,7 @@ import re
 import shutil
 import threading
 import time
-from typing import Callable, Dict, List, Optional, Set
+from typing import Callable, Dict, List, Optional, Set, Tuple
 
 import yt_dlp
 
@@ -14,7 +14,7 @@ from . import config
 from .cookies import get_cookie_opts
 from .ffmpeg_engine import probe
 from .logger import Colors, term_log
-from .utils import find_file
+from .utils import extract_url, find_file
 
 
 def ytdlp_opts(sponsorblock: Optional[bool] = None) -> dict:
@@ -98,6 +98,99 @@ def extract_info_sync(url: str, extra_opts: Optional[dict] = None) -> dict:
 async def extract_info_async(url: str, extra_opts: Optional[dict] = None) -> dict:
     """Run yt-dlp metadata extraction in a worker thread so the bot event loop never blocks."""
     return await asyncio.to_thread(extract_info_sync, url, extra_opts)
+
+
+_INLINE_SEARCH_CACHE: Dict[Tuple[str, int], Tuple[float, List[dict]]] = {}
+_INLINE_SEARCH_LOCK = threading.Lock()
+_INLINE_SEARCH_TTL = 120.0
+_YT_ID_11_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+
+
+def search_youtube_inline(query: str, limit: int = 8) -> List[dict]:
+    """Fast flat YouTube search (or single URL lookup) for Telegram inline queries."""
+    q = (query or "").strip()
+    if not q:
+        return []
+
+    cache_key = (q.casefold(), limit)
+    now = time.time()
+    with _INLINE_SEARCH_LOCK:
+        cached = _INLINE_SEARCH_CACHE.get(cache_key)
+        if cached and now - cached[0] < _INLINE_SEARCH_TTL:
+            return list(cached[1])
+
+    opts = {
+        "quiet": True,
+        "no_warnings": True,
+        "noprogress": True,
+        "extract_flat": True,
+        "skip_download": True,
+        "socket_timeout": 6,
+        "retries": 1,
+    }
+    proxy_url = config.get_ytdlp_proxy_url()
+    if proxy_url:
+        opts["proxy"] = proxy_url
+
+    extracted = extract_url(q)
+    is_direct = bool(extracted and ("youtube.com" in extracted or "youtu.be" in extracted))
+    target = extracted if is_direct else f"ytsearch{limit}:{q}"
+
+    results: List[dict] = []
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(target, download=False) or {}
+
+    if info.get("entries") is not None:
+        raw_entries = list(info.get("entries") or [])
+    elif is_direct and info:
+        raw_entries = [info]
+    else:
+        raw_entries = []
+
+    seen_ids: Set[str] = set()
+    for e in raw_entries:
+        if not isinstance(e, dict):
+            continue
+        vid = str(e.get("id") or "").strip()
+        if not _YT_ID_11_RE.fullmatch(vid):
+            m = re.search(r"(?:youtu\.be/|v=|shorts/|live/)([A-Za-z0-9_-]{11})", str(e.get("url") or ""))
+            vid = m.group(1) if m else ""
+        if not vid or vid in seen_ids:
+            continue
+        seen_ids.add(vid)
+        title = str(e.get("title") or vid).strip()
+        channel = str(e.get("channel") or e.get("uploader") or "YouTube").strip()
+        dur_raw = e.get("duration")
+        try:
+            duration = int(float(dur_raw)) if dur_raw is not None else 0
+        except (TypeError, ValueError):
+            duration = 0
+        results.append({
+            "id": vid,
+            "title": title,
+            "channel": channel,
+            "duration": duration,
+            "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+        })
+        if len(results) >= limit:
+            break
+
+    with _INLINE_SEARCH_LOCK:
+        if len(_INLINE_SEARCH_CACHE) >= 64:
+            expired = [k for k, (ts, _) in _INLINE_SEARCH_CACHE.items() if now - ts >= _INLINE_SEARCH_TTL]
+            for k in expired:
+                _INLINE_SEARCH_CACHE.pop(k, None)
+            if len(_INLINE_SEARCH_CACHE) >= 64:
+                oldest = min(_INLINE_SEARCH_CACHE.items(), key=lambda item: item[1][0])[0]
+                _INLINE_SEARCH_CACHE.pop(oldest, None)
+        _INLINE_SEARCH_CACHE[cache_key] = (now, list(results))
+
+    return results
+
+
+async def search_youtube_inline_async(query: str, limit: int = 8) -> List[dict]:
+    """Async wrapper for flat inline YouTube search."""
+    return await asyncio.to_thread(search_youtube_inline, query, limit)
 
 
 def is_shorts_url(url: str, info: Optional[dict] = None) -> bool:
