@@ -2,5 +2,5 @@
 google-genai>=1.0.0
 
 # Development & testing
-pytest>=8.0.0
+pytest>=9.2.0
 ruff>=0.6.0
