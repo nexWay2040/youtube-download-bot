@@ -1,7 +1,8 @@
-## Что изменено
+## What changed
 
-## Зачем
+## Why
 
-## Как тестировалось
+## Checklist
 - [ ] `python -m py_compile bot.py channel_monitor.py`
-- [ ] Бот запускается и отвечает на `/start`
+- [ ] `python -m unittest discover -s tests -v`
+- [ ] Updated `.env.example` / docs if new settings were added

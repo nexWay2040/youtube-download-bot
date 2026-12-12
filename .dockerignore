@@ -1,0 +1,13 @@
+.git
+.env
+*.session
+*.session-journal
+*.db
+*.db-*
+*.log
+downloads/
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/

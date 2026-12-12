@@ -1,0 +1,48 @@
+services:
+  bot:
+    build: .
+    container_name: youtube-download-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      HEADLESS: "true"
+      DB_PATH: /app/data/bot.db
+      LOG_FILE: /app/data/bot.log
+      DOWNLOAD_DIR: /app/downloads
+    volumes:
+      - ./data:/app/data
+      - ./downloads:/app/downloads
+
+  pot-provider:
+    image: brainicism/bgutil-ytdlp-pot-provider:latest
+    container_name: ytdlp-pot-provider
+    profiles: ["pot"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4416:4416"
+
+  monitor:
+    build: .
+    container_name: youtube-channel-monitor
+    profiles: ["monitor"]
+    restart: unless-stopped
+    command: ["python", "channel_monitor.py"]
+    env_file:
+      - .env
+    environment:
+      HEADLESS: "true"
+      DB_PATH: /app/data/bot.db
+      LOG_FILE: /app/data/bot.log
+      DOWNLOAD_DIR: /app/downloads
+    volumes:
+      - ./data:/app/data
+      - ./downloads:/app/downloads
+
+  pot-provider:
+    image: brainicism/bgutil-ytdlp-pot-provider:latest
+    container_name: ytdlp-pot-provider
+    profiles: ["pot"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4416:4416"

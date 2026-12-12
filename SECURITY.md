@@ -1,30 +1,27 @@
-# Безопасность 🔒
+# Security Policy 🔒
 
-## Что нельзя выкладывать публично
+## Sensitive Files (Never Commit)
 
-Этот проект использует **юзербота** — вашу личную Telegram-сессию. Утечка любого
-из этих файлов даёт полный доступ к вашему аккаунту Telegram:
+When Userbot mode (`USE_USERBOT=true`) or cookies are enabled, the following files grant full access to your Telegram or YouTube account:
 
-| Файл / значение | Что даёт злоумышленнику |
+| File / Variable | Exposure Risk |
 |---|---|
-| `user_session.session` (+ `-journal`) | Полный доступ к личному аккаунту Telegram |
-| `API_ID` + `API_HASH` + номер телефона | Возможность восстановить сессию |
-| `BOT_TOKEN` | Полный контроль над вашим ботом |
-| `cookies.txt` от YouTube | Ваш аккаунт Google/YouTube |
-| `.env` целиком | Всё перечисленное выше |
+| `*.session` (`user_session.session`) | Full access to your personal Telegram account |
+| `API_ID` + `API_HASH` | Telegram API application credentials |
+| `BOT_TOKEN` / `MONITOR_BOT_TOKEN` | Full control of your Telegram bot |
+| `cookies.txt` | Your Google / YouTube session |
+| `GEMINI_API_KEY` | Your Gemini API quota & billing |
+| `.env` | All of the above |
 
-Все они уже включены в `.gitignore`. **Никогда не коммитьте их в git.**
+All sensitive patterns are listed in `.gitignore`. Double-check `git status` before pushing.
 
-## Правила для пользователей бота
+## Operational Best Practices
 
-- Whitelist на 4 ГБ (`PREMIUM_USERS`) и список админов хранятся в `.env` и базе —
-  регулярно проверяйте `/admins` и `/whitelist`.
-- `OWNER_ID` задавайте явно: при `OWNER_ID=0` владельцем станет аккаунт юзербота.
-- Логи (`bot.log`) могут содержать ID пользователей — не прикрепляйте их к баг-репортам
-  без цензуры.
+- Set `OWNER_ID` explicitly in `.env` so ownership isn't inferred dynamically.
+- Regularly audit `/admins` and `/whitelist`.
+- Use a dedicated private channel for `STORAGE_CHANNEL_ID` containing only your bot and userbot.
+- Redact user IDs and tokens before sharing logs (`data/bot.log`).
 
-## Сообщить об уязвимости
+## Reporting a Vulnerability
 
-Если нашли проблему безопасности, пожалуйста, **не создавайте публичный Issue** —
-напишите напрямую: откройте приватный контакт через профиль автора репозитория
-(github.com/nexWay2040) или опишите проблему без деталей эксплуатации.
+Please **do not open a public issue** for security vulnerabilities. Reach out privately via the repository owner's GitHub profile (`github.com/nexWay2040`).

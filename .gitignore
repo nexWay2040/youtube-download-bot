@@ -1,55 +1,61 @@
-# ── СЕКРЕТЫ (никогда не коммитить!) ──
+# ── Secrets & credentials (NEVER commit!) ──
 .env
 .evn
-.env.txt
-.env.bak
-.env.old
-.env.*.local
-*.session
-*.session-journal
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+credentials.json
 
-# ── Куки и авторизация YouTube ──
+# ── Telegram sessions (full account/bot access!) ──
+*.session
+*.session-*
+
+# ── YouTube cookies & personal channel lists ──
 *cookies*.txt
 cookies.txt
 *.cookies
+_browser_cookies_cache.txt*
 channels.json
-
-# ── Базы данных и временные файлы SQLite ──
-*.db
-*.db-journal
-*.db-wal
-*.db-shm
 channels.json.imported
 
-# ── Логи (включая ротацию RotatingFileHandler: bot.log.1, bot.log.2...) ──
+# ── Databases, logs & runtime data ──
+data/
+downloads/
+logs/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
 *.log
 *.log.*
 
-# ── Скачанный контент и временные файлы ──
-downloads/
+# ── Media & temporary download files ──
 *.mp4
 *.mkv
 *.webm
 *.mp3
+*.m4a
 *.part
 *.ytdl
+*.tmp
 
-# ── Python ──
+# ── Python & tooling caches ──
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+*$py.class
 .venv/
 venv/
+.pytest_cache/
+.ruff_cache/
 
-# ── IDE / редакторы ──
+# ── IDE / OS junk ──
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
-# ── Мусор операционной системы ──
 Thumbs.db
 desktop.ini
-.DS_Store No newline at end of file
-__pycache__
+.DS_Store

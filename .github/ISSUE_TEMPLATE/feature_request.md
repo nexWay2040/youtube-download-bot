@@ -1,16 +1,13 @@
 ---
-name: 💡 Идея
-about: Предложение новой фичи
+name: 💡 Feature Request
+about: Suggest an improvement or new capability
 title: "[FEATURE] "
 labels: enhancement
 assignees: []
 ---
 
-**Проблема / идея**
-Чего не хватает и почему это полезно.
+**Problem / Idea**
+What is missing and why would it be useful?
 
-**Как это должно работать**
-Опишите желаемое поведение.
-
-**Альтернативы**
-Что пробовали вместо.
+**Proposed Solution**
+Describe how you envision it working.

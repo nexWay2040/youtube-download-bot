@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="50%" stop-color="#131c38"/>
+      <stop offset="100%" stop-color="#0d1526"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff3b30"/>
+      <stop offset="50%" stop-color="#2ca5e0"/>
+      <stop offset="100%" stop-color="#2ecc71"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <circle cx="1120" cy="120" r="220" fill="#2ca5e0" opacity="0.08"/>
+  <circle cx="180" cy="540" r="260" fill="#ff3b30" opacity="0.07"/>
+
+  <rect x="72" y="72" width="1136" height="496" rx="28" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+  <rect x="72" y="72" width="1136" height="6" rx="3" fill="url(#accent)"/>
+
+  <!-- Play badge -->
+  <rect x="120" y="136" width="84" height="60" rx="16" fill="#ff0000"/>
+  <polygon points="152,150 152,182 180,166" fill="#ffffff"/>
+
+  <text x="226" y="178" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="46" font-weight="800">
+    YouTube Download Bot v2
+  </text>
+  <text x="120" y="236" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="25">
+    Self-hosted Telethon + yt-dlp + FFmpeg Direct Copy Engine
+  </text>
+
+  <!-- Feature Pills -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="600">
+    <rect x="120" y="290" width="268" height="58" rx="14" fill="#132a24" stroke="#2ecc71" stroke-width="1.5"/>
+    <text x="254" y="325" text-anchor="middle" fill="#6ee7b7">⚡ Direct Copy (0% CPU)</text>
+
+    <rect x="404" y="290" width="240" height="58" rx="14" fill="#13243a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="524" y="325" text-anchor="middle" fill="#7dd3fc">💎 4 GB Dual-Contour</text>
+
+    <rect x="660" y="290" width="250" height="58" rx="14" fill="#231938" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="785" y="325" text-anchor="middle" fill="#c4b5fd">🤖 AI Dub &amp; Summary</text>
+
+    <rect x="926" y="290" width="230" height="58" rx="14" fill="#2b1e16" stroke="#fb923c" stroke-width="1.5"/>
+    <text x="1041" y="325" text-anchor="middle" fill="#fdba74">✂️ Timecode Clips</text>
+  </g>
+
+  <!-- Bottom info strip -->
+  <rect x="120" y="408" width="1036" height="96" rx="16" fill="#0b1220" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="152" y="448" fill="#e2e8f0" font-family="Consolas, monospace" font-size="22">
+    $ docker compose up -d --build
+  </text>
+  <text x="152" y="484" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="19">
+    0.1s SQLite Cache  •  Inline @bot Search  •  EN/RU UI  •  Channel Monitor  •  MIT License
+  </text>
+</svg>

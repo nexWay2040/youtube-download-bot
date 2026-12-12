@@ -1,40 +1,37 @@
-# Вклад в проект 🤝
+# Contributing 🤝
 
-Привет! Проект делают люди — любой вклад полезен, от опечатки в README до новой фичи.
+Thank you for helping improve **YouTube Download Bot**! Every contribution counts — from typos and bug reports to new features.
 
-## Быстрый старт для разработки
+## Local Development Setup
 
 ```bash
-git clone https://github.com/nexWay2040/youtube-monster-bot.git
-cd youtube-monster-bot
-pip install -r requirements.txt
-cp .env.example .env        # заполните своими ключами
-python bot.py               # консольное меню → [1] запуск
+git clone https://github.com/nexWay2040/youtube-download-bot.git
+cd youtube-download-bot
+pip install -r requirements.txt -r requirements-dev.txt
+cp .env.example .env
+python bot.py
 ```
 
-## Как предложить изменение
+## Running Checks Before a Pull Request
 
-1. **Найдите или создайте [Issue](../../issues)** — особенно для крупных фич: сначала обсудим идею, чтобы ваш труд не пропал.
-2. Сделайте форк и ветку: `git checkout -b feature/short-description`.
-3. Изменения старайтесь делать маленькими и атомарными.
-4. Перед пушем проверьте, что всё запускается:
-   ```bash
-   python -m py_compile bot.py channel_monitor.py
-   python bot.py   # бот должен стартовать и отвечать на /start
-   ```
-5. Откройте Pull Request с описанием **что** и **зачем**.
+```bash
+python -m py_compile bot.py channel_monitor.py
+ruff check src tests bot.py channel_monitor.py
+python -m unittest discover -s tests -v
+```
 
-## Правила кода
+## Project Structure
 
-- Python 3.10+, стиль — PEP 8 (разумно, без фанатизма).
-- Не коммитьте секреты: `.env`, `*.session`, `cookies.txt` уже в `.gitignore`.
-- Новые настройки проекта обязательно добавляйте в `.env.example` с комментарием.
-- Комментарии и сообщения коммитов — на русском или английском, как удобнее.
+- `bot.py` & `channel_monitor.py` — thin CLI entrypoints
+- `src/config.py` & `src/database.py` — configuration and thread-safe SQLite WAL persistence
+- `src/downloader.py` & `src/ffmpeg_engine.py` — yt-dlp wrapper and Direct Copy FFmpeg engine
+- `src/handlers/` — Telegram user, admin, callback, and inline handlers
+- `src/monitor/` — optional YouTube channel monitor & tagger
+- `tests/` — unit tests
 
-## Куда смотреть, если непонятно
+## Guidelines
 
-- `bot.py` — ядро: TUI-меню, движок yt-dlp + FFmpeg (Direct Copy), кэш, админка.
-- `channel_monitor.py` — отдельный экспериментальный бот автопубликации.
-- `README.md` — полное описание возможностей и установки.
-
-Спасибо, что помогаете! 💜
+1. Open an [Issue](../../issues) first for major architectural changes.
+2. Keep pull requests focused and atomic.
+3. Never commit `.env`, `*.session`, `cookies.txt`, or `*.db` files.
+4. Document any new environment variable in `.env.example` and `README.md`.

@@ -1,28 +1,28 @@
 ---
-name: 🐛 Баг-репорт
-about: Что-то сломалось? Расскажите подробнее
+name: 🐛 Bug Report
+about: Report a crash, incorrect download, or broken behavior
 title: "[BUG] "
 labels: bug
 assignees: []
 ---
 
-**Опишите баг**
-Что произошло?
+**Describe the bug**
+A clear description of what happened.
 
-**Как воспроизвести**
-1. Отправить ссылку `...`
-2. Выбрать качество `...`
-3. Увидеть ошибку `...`
+**Steps to reproduce**
+1. Send URL `...`
+2. Select quality `...`
+3. Observe error `...`
 
-**Ожидаемое поведение**
-Что должно было произойти.
+**Expected behavior**
+What should have happened instead.
 
-**Логи**
-Фрагмент из `bot.log` (уберите личные ID/токены!).
+**Logs**
+Relevant lines from `data/bot.log` (redact tokens, cookies, and personal IDs!).
 
-**Окружение**
-- ОС: (Ubuntu 22.04 / Windows 11 / ...)
-- Python: (`python --version`)
-- yt-dlp: (`yt-dlp --version`)
-- FFmpeg: (`ffmpeg -version`)
-- Версия бота / коммит:
+**Environment**
+- OS / Docker:
+- Python version:
+- yt-dlp version:
+- FFmpeg version:
+- Commit / Release:
