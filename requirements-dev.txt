@@ -1,5 +1,5 @@
 # Optional: Gemini AI video summaries (works via REST fallback even without this)
-google-genai>=1.0.0
+google-genai>=3.8.0
 
 # Development & testing
 pytest>=8.0.0
