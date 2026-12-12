@@ -1,5 +1,5 @@
 # Core Telegram MTProto client
-telethon>=1.36.0
+telethon>=1.46.0
 
 # Media downloader + JS challenge solver
 yt-dlp[default]>=2025.1.1
